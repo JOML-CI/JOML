@@ -55,4 +55,11 @@ class Vector2fTest {
         Vector2f testVec1 = new Vector2f(-9.37f, 5.892f);
         assertVector2fEquals(new Vector2f(testVec1).perpendicular(),new Vector2f(5.892f,9.37f),0.000001f);
     }
+
+    @Test
+    void testMulMatrix3x2InPlace() {
+        Matrix3x2f m = new Matrix3x2f().translate(10, 20).rotate((float) java.lang.Math.PI / 2);
+        assertVector2fEquals(new Vector2f(8, 21), new Vector2f(1, 2).mulPosition(m), 1E-5f);
+        assertVector2fEquals(new Vector2f(-2, 1), new Vector2f(1, 2).mulDirection(m), 1E-5f);
+    }
 }
