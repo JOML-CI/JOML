@@ -89,6 +89,15 @@ class FrustumIntersectionTest {
     }
 
     @Test
+    void testLineSegmentOnClippingPlane() {
+        FrustumIntersection c = new FrustumIntersection(new Matrix4f());
+        assertFalse(c.testLineSegment(-1, 2, 0, -2, 0, 0));
+        assertFalse(c.testLineSegment(-2, 0, 0, -1, 2, 0));
+        assertFalse(c.testLineSegment(-2, -1, 0, -1, java.lang.Math.nextUp(1.0f), 0));
+        assertTrue(c.testLineSegment(-1, 0, 0, -2, 0, 0));
+    }
+
+    @Test
     void testIsAabInPerspectiveMask() {
         Matrix4f m = new Matrix4f().perspective((float) Math.PI / 2.0f, 1.0f, 0.1f, 100.0f);
         FrustumIntersection c = new FrustumIntersection(m);

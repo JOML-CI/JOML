@@ -902,7 +902,9 @@ public class FrustumIntersection {
         db = Math.fma(nxX, bX, Math.fma(nxY, bY, Math.fma(nxZ, bZ, nxW)));
         if (da < 0.0f && db < 0.0f)
             return false;
-        if (da * db < 0.0f) {
+        if (da < 0.0f || db < 0.0f) {
+            if (da == 0.0f || db == 0.0f)
+                return da == 0.0f ? testPoint(aX, aY, aZ) : testPoint(bX, bY, bZ);
             float p = Math.abs(da) / Math.abs(db - da);
             float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
             if (da < 0.0f) {
@@ -915,7 +917,9 @@ public class FrustumIntersection {
         db = Math.fma(pxX, bX, Math.fma(pxY, bY, Math.fma(pxZ, bZ, pxW)));
         if (da < 0.0f && db < 0.0f)
             return false;
-        if (da * db < 0.0f) {
+        if (da < 0.0f || db < 0.0f) {
+            if (da == 0.0f || db == 0.0f)
+                return da == 0.0f ? testPoint(aX, aY, aZ) : testPoint(bX, bY, bZ);
             float p = Math.abs(da) / Math.abs(db - da);
             float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
             if (da < 0.0f) {
@@ -928,7 +932,9 @@ public class FrustumIntersection {
         db = Math.fma(nyX, bX, Math.fma(nyY, bY, Math.fma(nyZ, bZ, nyW)));
         if (da < 0.0f && db < 0.0f)
             return false;
-        if (da * db < 0.0f) {
+        if (da < 0.0f || db < 0.0f) {
+            if (da == 0.0f || db == 0.0f)
+                return da == 0.0f ? testPoint(aX, aY, aZ) : testPoint(bX, bY, bZ);
             float p = Math.abs(da) / Math.abs(db - da);
             float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
             if (da < 0.0f) {
@@ -941,7 +947,9 @@ public class FrustumIntersection {
         db = Math.fma(pyX, bX, Math.fma(pyY, bY, Math.fma(pyZ, bZ, pyW)));
         if (da < 0.0f && db < 0.0f)
             return false;
-        if (da * db < 0.0f) {
+        if (da < 0.0f || db < 0.0f) {
+            if (da == 0.0f || db == 0.0f)
+                return da == 0.0f ? testPoint(aX, aY, aZ) : testPoint(bX, bY, bZ);
             float p = Math.abs(da) / Math.abs(db - da);
             float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
             if (da < 0.0f) {
@@ -954,7 +962,9 @@ public class FrustumIntersection {
         db = Math.fma(nzX, bX, Math.fma(nzY, bY, Math.fma(nzZ, bZ, nzW)));
         if (da < 0.0f && db < 0.0f)
             return false;
-        if (da * db < 0.0f) {
+        if (da < 0.0f || db < 0.0f) {
+            if (da == 0.0f || db == 0.0f)
+                return da == 0.0f ? testPoint(aX, aY, aZ) : testPoint(bX, bY, bZ);
             float p = Math.abs(da) / Math.abs(db - da);
             float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
             if (da < 0.0f) {
