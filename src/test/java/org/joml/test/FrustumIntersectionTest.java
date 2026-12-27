@@ -89,6 +89,37 @@ class FrustumIntersectionTest {
     }
 
     @Test
+    void testLineSegmentOnClippingPlane() {
+        FrustumIntersection c = new FrustumIntersection(new Matrix4f());
+        assertFalse(c.testLineSegment(-1, 2, 0, -2, 0, 0));
+        assertFalse(c.testLineSegment(-2, 0, 0, -1, 2, 0));
+        assertFalse(c.testLineSegment(1, 2, 0, 2, 0, 0));
+        assertFalse(c.testLineSegment(0, -1, -2, 0, -2, 0));
+        assertFalse(c.testLineSegment(0, 1, -2, 0, 2, 0));
+        float outside = java.lang.Math.nextUp(1.0f);
+        assertFalse(c.testLineSegment(-2, -1, 0, -1, outside, 0));
+        assertFalse(c.testLineSegment(-2, -1E10f, 0, -1, outside, 0));
+        assertFalse(c.testLineSegment(-1, outside, 0, -2, -1E10f, 0));
+        assertTrue(c.testLineSegment(-1, 0, 0, -2, 0, 0));
+    }
+
+    @Test
+    void testLineSegmentTouchesCorner() {
+        FrustumIntersection c = new FrustumIntersection(new Matrix4f());
+        assertTrue(c.testLineSegment(-2, 3, -4, 4, -5, 2));
+        assertTrue(c.testLineSegment(4, -5, 2, -2, 3, -4));
+    }
+
+    @Test
+    void testLineSegmentAlongBottomFace() {
+        Matrix4f m = new Matrix4f().perspective((float) Math.PI / 2.0f, 1.0f, 1.0f, 100.0f)
+                .lookAt(0, 0, 1, 0, 0, 0, 0, 1, 0);
+        FrustumIntersection c = new FrustumIntersection(m);
+        assertTrue(c.testLineSegment(-1, 0, 1, 0, -4, -3));
+        assertTrue(c.testLineSegment(0, -4, -3, -1, 0, 1));
+    }
+
+    @Test
     void testIsAabInPerspectiveMask() {
         Matrix4f m = new Matrix4f().perspective((float) Math.PI / 2.0f, 1.0f, 0.1f, 100.0f);
         FrustumIntersection c = new FrustumIntersection(m);

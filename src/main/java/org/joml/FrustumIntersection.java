@@ -897,75 +897,23 @@ public class FrustumIntersection {
      *         <code>false</code> otherwise
      */
     public boolean testLineSegment(float aX, float aY, float aZ, float bX, float bY, float bZ) {
-        float da, db;
-        da = Math.fma(nxX, aX, Math.fma(nxY, aY, Math.fma(nxZ, aZ, nxW)));
-        db = Math.fma(nxX, bX, Math.fma(nxY, bY, Math.fma(nxZ, bZ, nxW)));
-        if (da < 0.0f && db < 0.0f)
-            return false;
-        if (da * db < 0.0f) {
-            float p = Math.abs(da) / Math.abs(db - da);
-            float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
-            if (da < 0.0f) {
-                aX = dx; aY = dy; aZ = dz;
-            } else {
-                bX = dx; bY = dy; bZ = dz;
-            }
+        // Clip (A + t * B) / (1 + t) from A (t = 0) to B (t = +infinity).
+        // A cut just short of B can round to 1 when using da / (da - db).
+        double t0 = 0.0, t1 = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < 6; i++) {
+            Vector4f p = planes[i];
+            double da = (double) p.x * aX + (double) p.y * aY + (double) p.z * aZ + p.w;
+            double db = (double) p.x * bX + (double) p.y * bY + (double) p.z * bZ + p.w;
+            if (da < 0.0 && db < 0.0)
+                return false;
+            if (da < 0.0)
+                t0 = Math.max(t0, Math.abs(da / db));
+            else if (db < 0.0)
+                t1 = Math.min(t1, Math.abs(da / db));
+            if (t0 > t1)
+                return false;
         }
-        da = Math.fma(pxX, aX, Math.fma(pxY, aY, Math.fma(pxZ, aZ, pxW)));
-        db = Math.fma(pxX, bX, Math.fma(pxY, bY, Math.fma(pxZ, bZ, pxW)));
-        if (da < 0.0f && db < 0.0f)
-            return false;
-        if (da * db < 0.0f) {
-            float p = Math.abs(da) / Math.abs(db - da);
-            float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
-            if (da < 0.0f) {
-                aX = dx; aY = dy; aZ = dz;
-            } else {
-                bX = dx; bY = dy; bZ = dz;
-            }
-        }
-        da = Math.fma(nyX, aX, Math.fma(nyY, aY, Math.fma(nyZ, aZ, nyW)));
-        db = Math.fma(nyX, bX, Math.fma(nyY, bY, Math.fma(nyZ, bZ, nyW)));
-        if (da < 0.0f && db < 0.0f)
-            return false;
-        if (da * db < 0.0f) {
-            float p = Math.abs(da) / Math.abs(db - da);
-            float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
-            if (da < 0.0f) {
-                aX = dx; aY = dy; aZ = dz;
-            } else {
-                bX = dx; bY = dy; bZ = dz;
-            }
-        }
-        da = Math.fma(pyX, aX, Math.fma(pyY, aY, Math.fma(pyZ, aZ, pyW)));
-        db = Math.fma(pyX, bX, Math.fma(pyY, bY, Math.fma(pyZ, bZ, pyW)));
-        if (da < 0.0f && db < 0.0f)
-            return false;
-        if (da * db < 0.0f) {
-            float p = Math.abs(da) / Math.abs(db - da);
-            float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
-            if (da < 0.0f) {
-                aX = dx; aY = dy; aZ = dz;
-            } else {
-                bX = dx; bY = dy; bZ = dz;
-            }
-        }
-        da = Math.fma(nzX, aX, Math.fma(nzY, aY, Math.fma(nzZ, aZ, nzW)));
-        db = Math.fma(nzX, bX, Math.fma(nzY, bY, Math.fma(nzZ, bZ, nzW)));
-        if (da < 0.0f && db < 0.0f)
-            return false;
-        if (da * db < 0.0f) {
-            float p = Math.abs(da) / Math.abs(db - da);
-            float dx = Math.fma(bX - aX, p, aX), dy = Math.fma(bY - aY, p, aY), dz = Math.fma(bZ - aZ, p, aZ);
-            if (da < 0.0f) {
-                aX = dx; aY = dy; aZ = dz;
-            } else {
-                bX = dx; bY = dy; bZ = dz;
-            }
-        }
-        da = Math.fma(pzX, aX, Math.fma(pzY, aY, Math.fma(pzZ, aZ, pzW)));
-        db = Math.fma(pzX, bX, Math.fma(pzY, bY, Math.fma(pzZ, bZ, pzW)));
-        return da >= 0.0f || db >= 0.0f;
+        return true;
     }
 
 }
