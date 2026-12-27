@@ -1358,6 +1358,12 @@ public class Intersectiond {
             double aX, double aY, double aZ, double bX, double bY, double bZ,
             double v0X, double v0Y, double v0Z, double v1X, double v1Y, double v1Z, double v2X, double v2Y, double v2Z,
             Vector3d lineSegmentResult, Vector3d triangleResult) {
+        // A segment can pierce the face without touching any of the edges.
+        if (intersectLineSegmentTriangle(aX, aY, aZ, bX, bY, bZ,
+                v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z, Double.MIN_VALUE, lineSegmentResult)) {
+            triangleResult.set(lineSegmentResult);
+            return 0.0;
+        }
         double min, d;
         double minlsX, minlsY, minlsZ, mintX, mintY, mintZ;
         // AB -> V0V1

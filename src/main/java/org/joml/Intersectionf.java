@@ -1358,6 +1358,12 @@ public class Intersectionf {
             float aX, float aY, float aZ, float bX, float bY, float bZ,
             float v0X, float v0Y, float v0Z, float v1X, float v1Y, float v1Z, float v2X, float v2Y, float v2Z,
             Vector3f lineSegmentResult, Vector3f triangleResult) {
+        // A segment can pierce the face without touching any of the edges.
+        if (intersectLineSegmentTriangle(aX, aY, aZ, bX, bY, bZ,
+                v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z, Float.MIN_VALUE, lineSegmentResult)) {
+            triangleResult.set(lineSegmentResult);
+            return 0.0f;
+        }
         float min, d;
         float minlsX, minlsY, minlsZ, mintX, mintY, mintZ;
         // AB -> V0V1
