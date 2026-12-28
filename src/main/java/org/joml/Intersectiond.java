@@ -1358,6 +1358,34 @@ public class Intersectiond {
             double aX, double aY, double aZ, double bX, double bY, double bZ,
             double v0X, double v0Y, double v0Z, double v1X, double v1Y, double v1Z, double v2X, double v2Y, double v2Z,
             Vector3d lineSegmentResult, Vector3d triangleResult) {
+        double e1X = v1X - v0X, e1Y = v1Y - v0Y, e1Z = v1Z - v0Z;
+        double e2X = v2X - v0X, e2Y = v2Y - v0Y, e2Z = v2Z - v0Z;
+        double a = e1Y * e2Z - e1Z * e2Y;
+        double b = e1Z * e2X - e1X * e2Z;
+        double c = e1X * e2Y - e1Y * e2X;
+        double sideA = a * (aX - v0X) + b * (aY - v0Y) + c * (aZ - v0Z);
+        double sideB = a * (bX - v0X) + b * (bY - v0Y) + c * (bZ - v0Z);
+        // Only a segment with endpoints on opposite sides can pierce the face.
+        if ((sideA < 0.0 && sideB > 0.0) || (sideA > 0.0 && sideB < 0.0)) {
+            double t = sideA / (sideA - sideB);
+            double pX = aX + t * (bX - aX), pY = aY + t * (bY - aY), pZ = aZ + t * (bZ - aZ);
+            // Use the largest projection and counter-clockwise winding to include points on edges.
+            boolean inside;
+            if (Math.abs(a) >= Math.abs(b) && Math.abs(a) >= Math.abs(c))
+                inside = a > 0.0 ? testPointTriangle(pY, pZ, v0Y, v0Z, v1Y, v1Z, v2Y, v2Z)
+                        : testPointTriangle(pZ, pY, v0Z, v0Y, v1Z, v1Y, v2Z, v2Y);
+            else if (Math.abs(b) >= Math.abs(c))
+                inside = b > 0.0 ? testPointTriangle(pZ, pX, v0Z, v0X, v1Z, v1X, v2Z, v2X)
+                        : testPointTriangle(pX, pZ, v0X, v0Z, v1X, v1Z, v2X, v2Z);
+            else
+                inside = c > 0.0 ? testPointTriangle(pX, pY, v0X, v0Y, v1X, v1Y, v2X, v2Y)
+                        : testPointTriangle(pY, pX, v0Y, v0X, v1Y, v1X, v2Y, v2X);
+            if (inside) {
+                lineSegmentResult.set(pX, pY, pZ);
+                triangleResult.set(pX, pY, pZ);
+                return 0.0;
+            }
+        }
         double min, d;
         double minlsX, minlsY, minlsZ, mintX, mintY, mintZ;
         // AB -> V0V1
@@ -1379,23 +1407,16 @@ public class Intersectiond {
             minlsX = lineSegmentResult.x; minlsY = lineSegmentResult.y; minlsZ = lineSegmentResult.z;
             mintX = triangleResult.x; mintY = triangleResult.y; mintZ = triangleResult.z;
         }
-        // segment endpoint A and plane of triangle (when A projects inside V0V1V2)
-        boolean computed = false;
-        double a = Double.NaN, b = Double.NaN, c = Double.NaN, nd = Double.NaN;
-        if (testPointInTriangle(aX, aY, aZ, v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z)) {
-            double v1Y0Y = v1Y - v0Y;
-            double v2Z0Z = v2Z - v0Z;
-            double v2Y0Y = v2Y - v0Y;
-            double v1Z0Z = v1Z - v0Z;
-            double v2X0X = v2X - v0X;
-            double v1X0X = v1X - v0X;
-            a = v1Y0Y * v2Z0Z - v2Y0Y * v1Z0Z;
-            b = v1Z0Z * v2X0X - v2Z0Z * v1X0X;
-            c = v1X0X * v2Y0Y - v2X0X * v1Y0Y;
-            computed = true;
+        // Check the endpoints whose projections lie inside the triangle.
+        boolean insideA = testPointInTriangle(aX, aY, aZ, v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z);
+        boolean insideB = testPointInTriangle(bX, bY, bZ, v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z);
+        double nd = Double.NaN;
+        if (insideA || insideB) {
             double invLen = Math.invsqrt(a*a + b*b + c*c);
             a *= invLen; b *= invLen; c *= invLen;
             nd = -(a * v0X + b * v0Y + c * v0Z);
+        }
+        if (insideA) {
             d = (a * aX + b * aY + c * aZ + nd);
             double l = d;
             d *= d;
@@ -1405,22 +1426,7 @@ public class Intersectiond {
                 mintX = aX - a*l; mintY = aY - b*l; mintZ = aZ - c*l;
             }
         }
-        // segment endpoint B and plane of triangle (when B projects inside V0V1V2)
-        if (testPointInTriangle(bX, bY, bZ, v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z)) {
-            if (!computed) {
-                double v1Y0Y = v1Y - v0Y;
-                double v2Z0Z = v2Z - v0Z;
-                double v2Y0Y = v2Y - v0Y;
-                double v1Z0Z = v1Z - v0Z;
-                double v2X0X = v2X - v0X;
-                double v1X0X = v1X - v0X;
-                a = v1Y0Y * v2Z0Z - v2Y0Y * v1Z0Z;
-                b = v1Z0Z * v2X0X - v2Z0Z * v1X0X;
-                c = v1X0X * v2Y0Y - v2X0X * v1Y0Y;
-                double invLen = Math.invsqrt(a*a + b*b + c*c);
-                a *= invLen; b *= invLen; c *= invLen;
-                nd = -(a * v0X + b * v0Y + c * v0Z);
-            }
+        if (insideB) {
             d = (a * bX + b * bY + c * bZ + nd);
             double l = d;
             d *= d;
