@@ -1358,11 +1358,33 @@ public class Intersectionf {
             float aX, float aY, float aZ, float bX, float bY, float bZ,
             float v0X, float v0Y, float v0Z, float v1X, float v1Y, float v1Z, float v2X, float v2Y, float v2Z,
             Vector3f lineSegmentResult, Vector3f triangleResult) {
-        // A segment can pierce the face without touching any of the edges.
-        if (intersectLineSegmentTriangle(aX, aY, aZ, bX, bY, bZ,
-                v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z, Float.MIN_VALUE, lineSegmentResult)) {
-            triangleResult.set(lineSegmentResult);
-            return 0.0f;
+        float e1X = v1X - v0X, e1Y = v1Y - v0Y, e1Z = v1Z - v0Z;
+        float e2X = v2X - v0X, e2Y = v2Y - v0Y, e2Z = v2Z - v0Z;
+        float a = e1Y * e2Z - e1Z * e2Y;
+        float b = e1Z * e2X - e1X * e2Z;
+        float c = e1X * e2Y - e1Y * e2X;
+        float sideA = a * (aX - v0X) + b * (aY - v0Y) + c * (aZ - v0Z);
+        float sideB = a * (bX - v0X) + b * (bY - v0Y) + c * (bZ - v0Z);
+        // Only a segment with endpoints on opposite sides can pierce the face.
+        if ((sideA < 0.0f && sideB > 0.0f) || (sideA > 0.0f && sideB < 0.0f)) {
+            float t = sideA / (sideA - sideB);
+            float pX = aX + t * (bX - aX), pY = aY + t * (bY - aY), pZ = aZ + t * (bZ - aZ);
+            // Use the largest projection and counter-clockwise winding to include points on edges.
+            boolean inside;
+            if (Math.abs(a) >= Math.abs(b) && Math.abs(a) >= Math.abs(c))
+                inside = a > 0.0f ? testPointTriangle(pY, pZ, v0Y, v0Z, v1Y, v1Z, v2Y, v2Z)
+                        : testPointTriangle(pZ, pY, v0Z, v0Y, v1Z, v1Y, v2Z, v2Y);
+            else if (Math.abs(b) >= Math.abs(c))
+                inside = b > 0.0f ? testPointTriangle(pZ, pX, v0Z, v0X, v1Z, v1X, v2Z, v2X)
+                        : testPointTriangle(pX, pZ, v0X, v0Z, v1X, v1Z, v2X, v2Z);
+            else
+                inside = c > 0.0f ? testPointTriangle(pX, pY, v0X, v0Y, v1X, v1Y, v2X, v2Y)
+                        : testPointTriangle(pY, pX, v0Y, v0X, v1Y, v1X, v2Y, v2X);
+            if (inside) {
+                lineSegmentResult.set(pX, pY, pZ);
+                triangleResult.set(pX, pY, pZ);
+                return 0.0f;
+            }
         }
         float min, d;
         float minlsX, minlsY, minlsZ, mintX, mintY, mintZ;
@@ -1385,23 +1407,16 @@ public class Intersectionf {
             minlsX = lineSegmentResult.x; minlsY = lineSegmentResult.y; minlsZ = lineSegmentResult.z;
             mintX = triangleResult.x; mintY = triangleResult.y; mintZ = triangleResult.z;
         }
-        // segment endpoint A and plane of triangle (when A projects inside V0V1V2)
-        boolean computed = false;
-        float a = Float.NaN, b = Float.NaN, c = Float.NaN, nd = Float.NaN;
-        if (testPointInTriangle(aX, aY, aZ, v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z)) {
-            float v1Y0Y = v1Y - v0Y;
-            float v2Z0Z = v2Z - v0Z;
-            float v2Y0Y = v2Y - v0Y;
-            float v1Z0Z = v1Z - v0Z;
-            float v2X0X = v2X - v0X;
-            float v1X0X = v1X - v0X;
-            a = v1Y0Y * v2Z0Z - v2Y0Y * v1Z0Z;
-            b = v1Z0Z * v2X0X - v2Z0Z * v1X0X;
-            c = v1X0X * v2Y0Y - v2X0X * v1Y0Y;
-            computed = true;
+        // Check the endpoints whose projections lie inside the triangle.
+        boolean insideA = testPointInTriangle(aX, aY, aZ, v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z);
+        boolean insideB = testPointInTriangle(bX, bY, bZ, v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z);
+        float nd = Float.NaN;
+        if (insideA || insideB) {
             float invLen = Math.invsqrt(a*a + b*b + c*c);
             a *= invLen; b *= invLen; c *= invLen;
             nd = -(a * v0X + b * v0Y + c * v0Z);
+        }
+        if (insideA) {
             d = (a * aX + b * aY + c * aZ + nd);
             float l = d;
             d *= d;
@@ -1411,22 +1426,7 @@ public class Intersectionf {
                 mintX = aX - a*l; mintY = aY - b*l; mintZ = aZ - c*l;
             }
         }
-        // segment endpoint B and plane of triangle (when B projects inside V0V1V2)
-        if (testPointInTriangle(bX, bY, bZ, v0X, v0Y, v0Z, v1X, v1Y, v1Z, v2X, v2Y, v2Z)) {
-            if (!computed) {
-                float v1Y0Y = v1Y - v0Y;
-                float v2Z0Z = v2Z - v0Z;
-                float v2Y0Y = v2Y - v0Y;
-                float v1Z0Z = v1Z - v0Z;
-                float v2X0X = v2X - v0X;
-                float v1X0X = v1X - v0X;
-                a = v1Y0Y * v2Z0Z - v2Y0Y * v1Z0Z;
-                b = v1Z0Z * v2X0X - v2Z0Z * v1X0X;
-                c = v1X0X * v2Y0Y - v2X0X * v1Y0Y;
-                float invLen = Math.invsqrt(a*a + b*b + c*c);
-                a *= invLen; b *= invLen; c *= invLen;
-                nd = -(a * v0X + b * v0Y + c * v0Z);
-            }
+        if (insideB) {
             d = (a * bX + b * bY + c * bZ + nd);
             float l = d;
             d *= d;
