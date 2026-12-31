@@ -3,13 +3,13 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     id 'java-library'
-    id 'org.jetbrains.kotlin.jvm' version '2.4.21'
+    id 'org.jetbrains.kotlin.jvm' version '2.5.0'
     id 'maven-publish'
     id 'signing'
     id 'io.github.gradle-nexus.publish-plugin' version '2.0.0'
     id 'com.github.hexomod.macro.preprocessor' version '0.9'
     id 'checkstyle'
-    id 'org.ajoberstar.grgit' version '5.3.3'
+    id 'org.ajoberstar.grgit' version '5.3.4'
 }
 repositories {
     mavenCentral()
@@ -27,7 +27,7 @@ configurations {
 }
 dependencies {
     buildhelper 'org.ow2.asm:asm:9.11.1'
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.4'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     compileOnly 'org.jetbrains.kotlin:kotlin-stdlib'
     compileOnly 'org.jspecify:jspecify:1.0.1'
